@@ -1,0 +1,35 @@
+Procedimiento para insertar datos en una table validando previamente los valores que se insertarán.
+Para eso se aplica Excepciones definidas por el programador 
+
+create or replace pr_insertar( p_id number, p_nom varchar2, p_sexo char, p_peso number )
+is
+   v_cant number;
+   ID_INVALIDO exception;
+   SEXO_INVALIDO exception;
+   PESO_INVALIDO exception;
+begin
+   select count(*) into v_cant
+   from AMIGOS
+   where amigo_id = p_id;
+   if v_cant <> 0 then
+       raise ID_INVALIDO;
+   end if;
+   if p_sexo <> 'M' and p_sexo <> 'F' then
+       raise SEXO_INVALIDO;
+   end if;
+   if p_peso < 0 or p_peso > 120 then
+       raise PESO_INVALIDO; 
+   end if;
+   insert into AMIGOS ( amigo_id, nombre, sexo, peso )
+   values ( p_id, p_nom, p_sexo, p_peso);
+   dbms_output.put_line('se inserto existosamente el nuevo amigo' );
+exception
+   when ID_INVALIDO
+       dbms_output.put_line('ya existe otro amigo con ese id' )
+   when SEXO_INVALIDO
+       dbms_output.put_line('el valor para el sexo debe ser M o F' );
+   when PESO_INVALIDO
+       dbms_output.put_line('valor de peso no permitido');
+end;
+
+exec pr_insertar( 127, 'Ana Gutierrez', 'F', 58 );

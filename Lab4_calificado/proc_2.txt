@@ -1,0 +1,21 @@
+Elaborar un procedimiento que reciba como parámetros el apellido paterno, apellido materno y nombre de una persona; y que muestre el distrito donde vive. Si la persona no existe se debe mostrar un mensaje apropiado.
+
+create or replace procedure pr_mostrar_distrito_persona
+( p_ape_paterno varchar2, p_ape_materno varchar2, p_nombre varchar2 )
+is
+   v_nom_distrito varchar2(20);
+begin
+   select D.nombre into v_nom_distrito
+   from PERSONAS P, DISTRITOS D
+   where P.distrito_id = D.distrito_id and ape_paterno = p_ape_paterno and
+         ape_materno = p_ape_materno and P.nombre = p_nombre;
+   dbms_output.put_line( p_nombre || ' ' || p_ape_paterno || ' ' ||
+                         p_ape_materno || ' vive en ' || v_nom_distrito );
+exception
+   when NO_DATA_FOUND then  
+      dbms_output.put_line( 'Persona no existe' );
+end;
+
+
+set SERVEROUTPUT ON
+exec pr_mostrar_distrito_persona( 'RODRIGUEZ', 'VERA', 'FRANCISCA' );

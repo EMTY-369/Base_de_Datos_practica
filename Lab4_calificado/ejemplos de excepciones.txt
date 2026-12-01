@@ -1,0 +1,69 @@
+EXCEPCIONES
+***********
+
+ejemplo de la excepcion NO_DATA_FOUND
+**************************************
+
+create o replace procedure mostrar_nombre_apellido( p_id number )
+is
+   v_nombre AMIGOS.nombre%type;
+   v_apellido AMIGOS.apellido%type;
+begin
+   select nombre, apellido into v_nombre, v_apellido
+   from AMIGOS
+   where p_id = id_amigo;
+   dbms_output.put_line( v_nombre || ' ' || v_apellido );
+exception
+   when NO_DATA_FOUND then
+      dbms_output.put_line('no existe amigo con codigo ' || p_id );
+end;
+
+
+ejemplo de la excepción TOO_MAY_ROWS
+************************************
+
+create o replace procedure mostrar_apellido( p_nombre varchar2 )
+is
+   v_apellido AMIGOS.apellido%type;
+begin
+   select apellido into v_apellido
+   from AMIGOS
+   where nombre = p_nombre;
+   dbms_output.put_line('el apellido de ' || p_nombre || ' es ' || v_apellido );
+exception
+   when TOO_MANY_ROWS then
+      dbms_output.put_line( 'existen varias personas con nombre ' || p_nombre );
+end;
+
+
+
+ejemplo de una excepción definida por el programador
+****************************************************
+
+
+Tabla:  CLIENTES( cliente_id, nombre, apellido, saldo )
+
+create or replace pr_retirar_dinero( p_cliente_id number, p_monto number )
+is
+   v_saldo_actual number;
+   SALDO_INSUFICIENTE exception;
+begin
+   select saldo into v_saldo_actual
+   from CLIENTES
+   where cliente_id = p_cliente_id;
+   if v_saldo_actual >= p_monto then
+       update CLIENTES
+       set saldo = saldo - p_monto
+       where cliente_id = p_cliente_id;
+       dbms_output.put_line( 'retiro exitoso, el saldo ha sido actualizado' );
+   else
+       raise SALDO_INSUFICIENTE;
+   end if;
+   
+exception
+   when NO_DATA_FOUND then
+       dbms_output.put_line( 'cliente no existe' );
+   when SALDO_INSUFICIENTE then
+       dbms_output.put_line( 'no es posible el retiro por saldo insuficiente' );
+end; 
+

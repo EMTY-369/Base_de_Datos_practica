@@ -1,0 +1,120 @@
+--BASE DE DATOS - SOLUCIONARIO LABORATORIO 4 - 2024-2
+
+--Pregunta 1
+
+create or replace procedure sp_actualiza_precio_venta 
+is
+
+cursor c1 is select * from detalle_ord_pedido;
+reg_orden_pedido c1%ROWTYPE;
+costo_unit float;
+
+begin
+
+    for reg_orden_pedido in c1 loop
+    
+        select costo_produccion_unitario into costo_unit 
+        from orden_produccion 
+        where id_orden_produccion=reg_orden_pedido.id_orden_produccion;
+        
+        update detalle_ord_pedido 
+        set precio_venta_unitario=costo_unit*1.3 
+        where id_detalle_pedido=reg_orden_pedido.id_detalle_pedido;
+    
+    end loop;
+
+end;
+
+
+
+--Pregunta 2
+
+create or replace procedure sp_imprimir_detalle_pedido (p_id_pedido number)
+is
+
+v_id_pedido number;
+v_fecha_registro date;
+v_fecha_entrega date;
+
+cursor c1 (p2_id_pedido number) is 
+    select a.*,b.nombre
+    from detalle_ord_pedido a, tipo_bus b
+    where a.id_orden_pedido=p2_id_pedido and a.id_tipo_bus=b.id_tipo_bus;
+    
+    
+reg c1%rowtype;
+contador number;
+
+begin
+
+select nvl(count(*),0) into contador
+from orden_pedido
+where
+id_orden_pedido=p_id_pedido;
+
+if contador=0 then 
+    DBMS_OUTPUT.PUT_LINE ('El pedido no existe');
+else
+    
+    select id_orden_pedido,fecha_registro,fecha_entrega into v_id_pedido,v_fecha_registro,v_fecha_entrega
+    from orden_pedido
+    where
+    id_orden_pedido=p_id_pedido;
+
+    DBMS_OUTPUT.PUT_LINE('Pedido Nro: ' || v_id_pedido);
+    DBMS_OUTPUT.PUT_LINE('Fecha Registro: ' || to_char(v_fecha_registro,'DD/MM/YYYY'));
+    DBMS_OUTPUT.PUT_LINE('Fecha Entrega: ' || to_char(v_fecha_entrega,'DD/MM/YYYY'));
+    DBMS_OUTPUT.PUT_LINE('Detalle de Articulos');
+    DBMS_OUTPUT.PUT_LINE('*************************');
+    DBMS_OUTPUT.PUT_LINE('ID TIPO BUS - NOMBRE TIPO BUS - CANTIDAD - PRECIO VENTA UNITARIO');
+    DBMS_OUTPUT.PUT_LINE('***********************************************************************');
+    
+    for reg in c1(p_id_pedido) loop
+        DBMS_OUTPUT.PUT_LINE(reg.id_tipo_bus ||' - '||reg.nombre||' - '||reg.cantidad||' - '||reg.precio_venta_unitario);
+    end loop;
+    
+end if;
+
+end;
+
+
+
+--Pregunta 3
+
+create trigger t_actualiza_fecha_sede
+before insert or update on sede
+for each row
+
+declare
+
+begin
+
+if inserting then
+    :new.fecha_creacion:= sysdate;
+    :new.fecha_ultima_modificacion:=sysdate;
+end if;
+
+if updating then
+    :new.fecha_ultima_modificacion:=sysdate;
+end if;
+
+end;
+
+
+
+--Pregunta 4
+
+create or replace trigger t_precio_venta 
+after update on orden_produccion
+for each row
+
+declare
+
+begin
+
+update detalle_ord_pedido 
+set precio_venta_unitario = 1.3 * :new.costo_produccion_unitario
+where
+id_orden_produccion = :new.id_orden_produccion;
+
+end;

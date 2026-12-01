@@ -1,0 +1,49 @@
+
+CURSORES
+********
+
+CURSOR SIN PARAMETROS
+*********************
+
+version 1 ( usando open-loop-close )
+************************************
+
+create or replace procedure PR_MOSTRAR_VARONES
+is
+   CURSOR C is select * from PERSONAS where sexo = 'M';  -- declaracion del cursor
+   v_reg C%rowtype;  -- v_reg es del mismo tipo de una fila a la que apuntara el cursor
+   v_cant number;
+begin
+   v_cant := 0;
+   open C;   --  se ejecuta la consulta y el cursor C apunta al resultado generado
+   loop
+      fetch C into v_reg;  -- se lee el contenido de la fila apuntada por el cursor y se copia en v_reg
+      EXIT WHEN C%NOTFOUND;  -- salir cuando ya no hay mas filas por leer
+      dbms_output.put_line(v_reg.nombre || ' ' || v_reg.ape_paterno || ' ' || v_reg.fecha_nacimiento );
+      v_cant := v_cant + 1;
+   end loop;
+   close C;
+   dbms_output.put_line('Total varones: ' || v_cant );
+end;
+
+
+version 2 ( usando for loop )
+*****************************
+
+create or replace procedure PR_MOSTRAR_VARONES
+is
+   CURSOR C is 
+   select * 
+   from PERSONAS 
+   where sexo = 'M';
+   v_cant number;
+begin
+   v_cant := 0;
+   FOR v_reg in C LOOP
+      dbms_output.put_line(v_reg.nombre || ' ' || v_reg.ape_paterno || ' ' || v_reg.fecha_nacimiento );
+      v_cant := v_cant + 1;
+   END LOOP;
+   dbms_output.put_line('Total varones: ' || v_cant );
+end;
+
+

@@ -1,0 +1,49 @@
+
+CURSOR CON PARAMETROS
+*********************
+
+versión 1 ( usando open-loop-close)
+***********************************
+
+create or replace procedure PR_MOSTRAR_PERSONAS( p_mes number )
+is
+    CURSOR C( pc_mes number )
+    is
+    select * from PERSONAS
+    where extract( month from fecha_nacimiento ) = pc_mes;
+    
+    v_reg C%rowtype;
+    
+begin
+       
+    open C( p_mes );
+    loop
+       fetch C into v_reg;
+       EXIT WHEN C%NOTFOUND;
+       dbms_output.put_line(v_reg.nombre || ' ' || v_reg.ape_paterno || ' ' || v_reg.fecha_nacimiento );
+    end loop;
+    close C;
+end;
+
+
+versión 2 ( usando for loop )
+*****************************
+
+create or replace procedure PR_MOSTRAR_PERSONAS( p_mes number )
+is
+    CURSOR C( pc_mes number )
+    is
+    select * from PERSONAS
+    where extract( month from fecha_nacimiento ) = pc_mes;
+
+begin
+       
+    FOR v_reg in C(p_mes) LOOP
+    
+         dbms_output.put_line(v_reg.nombre || ' ' || v_reg.ape_paterno || ' ' || v_reg.fecha_nacimiento );
+    
+    END LOOP;
+end;
+
+
+exec PR_MOSTRAR_PERSONAS( 7 );

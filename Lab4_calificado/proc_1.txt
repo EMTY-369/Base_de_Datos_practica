@@ -1,0 +1,15 @@
+Elaborar un procedimiento que reciba como parámetro el nombre de un distrito y 
+que muestre en pantalla la cantidad de personas que viven en él.
+
+create or replace procedure pr_contar_personas_distrito( p_nom_distrito varchar2 )
+is
+  v_cantidad number;
+begin
+  select count(*) into v_cantidad
+  from PERSONAS P, DISTRITOS D
+  where P.distrito_id = D.distrito_id and D.nombre = p_nom_distrito;
+  dbms_output.put_line( v_cantidad || ' personas viven en ' || p_nom_distrito );
+end;
+
+set SERVEROUTPUT ON
+exec pr_contar_personas_distrito( 'Lince' );

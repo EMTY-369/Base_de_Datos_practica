@@ -1,0 +1,104 @@
+CURSORES ANIDADOS
+*****************
+
+Tablas:
+
+DISTRITOS( distrito_id, nombre )
+PERSONAS ( persona_id, nombre, ape_paterno, ape_materno, sexo, fecha_nacimiento, peso, sueldo, distrito_id )
+
+********************************************************
+
+Se quiere generar un reporte como el siguiente:
+
+
+Ate
+- Jorge Galvan Cuba
+- Zoila Farfan Vargas
+
+Miraflores
+- Juan Perez Torres
+- Rosa Soto Vela
+
+Surco
+- Miguel Sanchez Lopez
+- Roxana Salazar Diaz
+- Roberto Rojas Alva
+
+
+********************************************************
+
+
+versión 1 ( uando open-loop-close )
+***********************************
+
+
+create or replace pr_listar_personas_distrito
+is
+   cursor c_dis 
+   is 
+   select * from DISTRITOS
+   order by nombre;
+
+   cursor c_per( p_distrito_id number )
+   is
+   select * from PERSONAS
+   where distrito_id = p_distrito_id;
+
+   v_regdis c_dis%rowtype;
+   v_regper c_per%rowtype;
+
+begin
+   
+   open c_dis;
+   loop
+      fetch c_dis into v_regdis;
+      EXIT WHEN c_dis%NOTFOUND;
+      dbms_output.put_line(v_regdis.nombre); 
+     
+      open c_per( v_regdis.distrito_id );
+      loop
+         fetch c_per into v_regper
+         EXIT WHEN c_per%NOTFOUND;
+         dbms_output.put_line('- ' || v_regper.nombre || ' ' || v_regper.ape_paterno || ' ' || v_regper.ape_materno );  
+      end loop;
+      
+      close c_per;
+   end loop;
+   close c_dis;
+end;
+
+
+
+versión 2 ( usando for loop )
+*****************************
+
+create or replace pr_listar_personas_distrito
+is
+   cursor c_dis 
+   is 
+   select * from DISTRITOS
+   order by nombre;
+
+   cursor c_per( p_distrito_id number )
+   is
+   select * from PERSONAS
+   where distrito_id = p_distrito_id;
+
+
+begin
+   
+   for v_regdis in c_dis loop
+
+      dbms_output.put_line(v_regdis.nombre); 
+     
+      for v_regper in c_per(v_regdis.distrito_id) loop
+         
+         dbms_output.put_line('- ' || v_regper.nombre || ' ' || v_regper.ape_paterno || ' ' || v_regper.ape_materno );  
+      
+      end loop;
+ 
+   end loop;
+   
+end;
+
+
